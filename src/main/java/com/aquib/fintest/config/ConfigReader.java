@@ -11,8 +11,7 @@ public class ConfigReader {
     public ConfigReader() {
         properties = new Properties();
 
-        try (InputStream inputStream =
-                     getClass().getClassLoader()
+        try (InputStream inputStream = getClass().getClassLoader()
                              .getResourceAsStream("config/config.properties")) {
 
             if (inputStream == null) {
