@@ -15,7 +15,6 @@ public class LoginPage extends BasePage {
     }
 
     public void login(String username, String password) {
-
         sendKeys(usernameField, username);
         sendKeys(passwordField, password);
         click(loginButton);
