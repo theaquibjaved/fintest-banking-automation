@@ -134,4 +134,20 @@ public class LoginSteps {
                 expectedAccountNumber
         );
     }
+
+    //--------------TRANSACTION HISTORY---------------
+
+    @Then("transaction history should be displayed")
+    public void transactionHistoryShouldBeDisplayed() {
+        Assert.assertTrue(
+                accountActivityPage.isTransactionHistoryDisplayed(),
+                "Transaction history was not displayed");
+    }
+
+    @Then("transaction history should contain at least one transaction")
+    public void transactionHistoryShouldContainAtLeastOneTransaction() {
+        Assert.assertTrue(
+                accountActivityPage.getTransactionCount() > 0,
+                "No transactions were found");
+    }
 }

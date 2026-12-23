@@ -17,3 +17,10 @@ Feature: User Login
     When user opens account "13566"
     Then account details page should be displayed
     Then account details should show account number "13566"
+
+  Scenario: View account transaction history
+    Given user is logged in
+    When user opens account "13566"
+    Then account details page should be displayed
+    And transaction history should be displayed
+    And transaction history should contain at least one transaction

@@ -40,4 +40,47 @@ public class AccountActivityPage extends BasePage {
     public String getAvailableBalance() {
         return getText(availableBalance);
     }
+
+    //--------------TRANSACTION HISTORY-------------
+
+    private final By transactionTable = By.id("transactionTable");
+
+    private final By transactionRows =
+            By.cssSelector("#transactionTable tbody tr");
+
+    public boolean isTransactionHistoryDisplayed() {
+        return isDisplayed(transactionTable);
+    }
+
+    public int getTransactionCount() {
+        return driver.findElements(transactionRows).size();
+    }
+
+    public String getTransactionDate(int row) {
+        return driver.findElements(transactionRows)
+                .get(row)
+                .findElement(By.xpath("./td[1]"))
+                .getText();
+    }
+
+    public String getTransactionDescription(int row) {
+        return driver.findElements(transactionRows)
+                .get(row)
+                .findElement(By.xpath("./td[2]"))
+                .getText();
+    }
+
+    public String getTransactionDebit(int row) {
+        return driver.findElements(transactionRows)
+                .get(row)
+                .findElement(By.xpath("./td[3]"))
+                .getText();
+    }
+
+    public String getTransactionCredit(int row) {
+        return driver.findElements(transactionRows)
+                .get(row)
+                .findElement(By.xpath("./td[4]"))
+                .getText();
+    }
 }
