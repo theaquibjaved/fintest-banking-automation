@@ -21,7 +21,7 @@ public class ConfigReader {
             properties.load(inputStream);
 
         } catch (IOException e) {
-            throw new RuntimeException("Failed to load configuration file", e            );
+            throw new RuntimeException("Failed to load configuration file", e);
         }
     }
 

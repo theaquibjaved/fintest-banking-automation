@@ -1,0 +1,19 @@
+package com.aquib.fintest.runners;
+
+import io.cucumber.testng.AbstractTestNGCucumberTests;
+import io.cucumber.testng.CucumberOptions;
+
+@CucumberOptions(
+        features = "src/test/resources/features",
+        glue = {
+                "com.aquib.fintest.stepdefinitions",
+                "com.aquib.fintest.hooks"
+        },
+        plugin = {
+                "pretty",
+                "html:target/cucumber-reports/cucumber.html"
+        },
+        monochrome = true
+)
+public class TestRunnerTest extends AbstractTestNGCucumberTests {
+}
