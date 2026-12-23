@@ -9,3 +9,11 @@ Feature: User Login
     Given user is logged in
     When user opens account overview
     Then account overview page should be displayed
+    Then account details should be displayed
+    Then account balance should be "$515.50"
+
+  Scenario: Open account details
+    Given user is logged in
+    When user opens account "13566"
+    Then account details page should be displayed
+    Then account details should show account number "13566"
