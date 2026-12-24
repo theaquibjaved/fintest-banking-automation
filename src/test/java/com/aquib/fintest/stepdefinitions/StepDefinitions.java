@@ -85,6 +85,8 @@ public class StepDefinitions {
     @When("user logs in using JSON data for {string}")
     public void userLogsInUsingJsonData(String username) {
         userData = JsonReader.getUserByUsername(username);
+        testContext.setData("userData", userData);
+        UserData user = (UserData) testContext.getData("userData");
 
         LoginPage loginPage = new LoginPage(testContext.getDriver());
         loginPage.login(
