@@ -24,3 +24,10 @@ Feature: User Login
     Then account details page should be displayed
     And transaction history should be displayed
     And transaction history should contain at least one transaction
+
+  Scenario: Successfully transfer funds between accounts
+    Given user is logged in
+    When user opens the transfer funds page
+    And user transfers "100" between accounts
+    Then transfer should be completed successfully
+    And account balances should reflect the transfer of "100"

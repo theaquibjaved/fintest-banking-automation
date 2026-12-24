@@ -2,10 +2,7 @@ package com.aquib.fintest.stepdefinitions;
 
 import com.aquib.fintest.config.ConfigReader;
 import com.aquib.fintest.context.TestContext;
-import com.aquib.fintest.pages.AccountActivityPage;
-import com.aquib.fintest.pages.AccountsOverviewPage;
-import com.aquib.fintest.pages.DashboardPage;
-import com.aquib.fintest.pages.LoginPage;
+import com.aquib.fintest.pages.*;
 
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
@@ -14,19 +11,25 @@ import io.cucumber.java.en.Then;
 import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 
-public class LoginSteps {
+public class StepDefinitions {
 
     private WebDriver driver;
     private LoginPage loginPage;
     private DashboardPage dashboardPage;
     private AccountsOverviewPage accountsOverviewPage;
     private AccountActivityPage accountActivityPage;
+    private TransferFundsPage transferFundsPage;
+
+    private double fromBalanceBefore;
+    private double toBalanceBefore;
+    private String fromAccountNumber;
+    private String toAccountNumber;
 
     private final TestContext testContext;
 
     private final ConfigReader config = new ConfigReader();
 
-    public LoginSteps(TestContext testContext) {
+    public StepDefinitions(TestContext testContext) {
         this.testContext = testContext;
     }
 
@@ -105,6 +108,14 @@ public class LoginSteps {
                 "Account balance does not match");
     }
 
+    @When("user opens account overview after transfer")
+    public void userOpensAccountOverviewAfterTransfer() {
+        dashboardPage = new DashboardPage(driver);
+        dashboardPage.openAccountOverview();
+        accountsOverviewPage = new AccountsOverviewPage(driver);
+    }
+
+
     //-------------------ACCOUNT DETAILS---------------------------
 
     @When("user opens account {string}")
@@ -149,5 +160,83 @@ public class LoginSteps {
         Assert.assertTrue(
                 accountActivityPage.getTransactionCount() > 0,
                 "No transactions were found");
+    }
+
+    //-----------------TRANSFER FUNDS--------------------
+
+    @When("user opens the transfer funds page")
+    public void userOpensTransferFundsPage() {
+        transferFundsPage = new TransferFundsPage(driver);
+        transferFundsPage.openTransferFunds();
+    }
+
+    @When("user transfers {string} between accounts")
+    public void userTransfersAmountBetweenAccounts(String amount) {
+
+        // Capture selected account numbers
+        fromAccountNumber = transferFundsPage.getSelectedFromAccount();
+        toAccountNumber = transferFundsPage.getAccountNumberOtherThan(fromAccountNumber);
+
+        // Navigate to Account Overview to capture original balances
+        dashboardPage = new DashboardPage(driver);
+        dashboardPage.openAccountOverview();
+
+        accountsOverviewPage = new AccountsOverviewPage(driver);
+
+        fromBalanceBefore = getBalanceAsDouble(fromAccountNumber);
+        toBalanceBefore = getBalanceAsDouble(toAccountNumber);
+
+        // Return to Transfer Funds page
+        transferFundsPage = new TransferFundsPage(driver);
+        transferFundsPage.openTransferFunds();
+
+        // Select the same accounts
+        transferFundsPage.selectFromAccountByNumber(fromAccountNumber);
+        transferFundsPage.selectToAccountByNumber(toAccountNumber);
+
+        transferFundsPage.enterAmount(amount);
+        transferFundsPage.submitTransfer();
+    }
+    private double getBalanceAsDouble(String accountNumber) {
+
+        String balance = accountsOverviewPage
+                .getAccountBalanceByNumber(accountNumber);
+
+        return Double.parseDouble(
+                balance.replace("$", "").replace(",", "").trim()        );
+    }
+
+    @Then("transfer should be completed successfully")
+    public void transferShouldBeCompletedSuccessfully() {
+        Assert.assertEquals(
+                transferFundsPage.getConfirmationMessage(),
+                "Transfer Complete!");
+    }
+
+    @Then("account balances should reflect the transfer of {string}")
+    public void accountBalancesShouldReflectTransfer(String amount) {
+        double transferAmount = Double.parseDouble(amount);
+
+        dashboardPage = new DashboardPage(driver);
+        dashboardPage.openAccountOverview();
+
+        accountsOverviewPage = new AccountsOverviewPage(driver);
+
+        double fromBalanceAfter = getBalanceAsDouble(fromAccountNumber);
+        double toBalanceAfter = getBalanceAsDouble(toAccountNumber);
+
+        Assert.assertEquals(
+                fromBalanceAfter,
+                fromBalanceBefore - transferAmount,
+                0.01,
+                "Source account balance was not updated correctly"
+        );
+
+        Assert.assertEquals(
+                toBalanceAfter,
+                toBalanceBefore + transferAmount,
+                0.01,
+                "Destination account balance was not updated correctly"
+        );
     }
 }

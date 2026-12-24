@@ -1,6 +1,7 @@
 package com.aquib.fintest.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -65,18 +66,22 @@ public class AccountsOverviewPage extends BasePage{
     }
 
     public String getAccountBalanceByNumber(String accountNumber) {
-        List<WebElement> rows = driver.findElements(accountRows);
+        return new WebDriverWait(driver, Duration.ofSeconds(10))
+                .ignoring(StaleElementReferenceException.class)
+                .withMessage("Account not found: " + accountNumber)
+                .until(d -> {
+                    List<WebElement> rows = d.findElements(By.xpath("//table[@id='accountTable']//tbody/tr"));
 
-        for (WebElement row : rows) {
-            String currentAccountNumber = row.findElement(By.xpath("./td[1]/a")).getText();
-            if (currentAccountNumber.equals(accountNumber)) {
-                return row.findElement(By.xpath("./td[2]")).getText();
-            }
-        }
+                    for (WebElement row : rows) {
+                        List<WebElement> cells = row.findElements(By.tagName("td"));
 
-        throw new RuntimeException(
-                "Account not found: " + accountNumber
-        );
+                        if (cells.size() > 1 && cells.get(0).getText().trim().equals(accountNumber)) {
+                            String balance = cells.get(1).getText().trim();
+                            return balance.isEmpty() ? null : balance;
+                        }
+                    }
+                    return null; // to try again
+                });
     }
 
     public void openAccount(String accountNumber) {
