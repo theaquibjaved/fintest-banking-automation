@@ -5,6 +5,7 @@ import com.aquib.fintest.context.TestContext;
 import com.aquib.fintest.pages.*;
 
 import com.aquib.fintest.testdata.UserData;
+import com.aquib.fintest.utils.ExcelReader;
 import com.aquib.fintest.utils.JsonReader;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
@@ -84,6 +85,22 @@ public class StepDefinitions {
     @When("user logs in using JSON data for {string}")
     public void userLogsInUsingJsonData(String username) {
         userData = JsonReader.getUserByUsername(username);
+
+        LoginPage loginPage = new LoginPage(testContext.getDriver());
+        loginPage.login(
+                userData.getUsername(),
+                userData.getPassword()
+        );
+    }
+
+    @When("user logs in using Excel data for {string}")
+    public void userLogsInUsingExcelData(String username) {
+
+        userData = ExcelReader.getUserByUsername(
+                "users.xlsx",
+                "users",
+                username
+        );
 
         LoginPage loginPage = new LoginPage(testContext.getDriver());
         loginPage.login(

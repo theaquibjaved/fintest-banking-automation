@@ -36,3 +36,8 @@ Feature: User Login
     Given user is on the ParaBank login page
     When user logs in using JSON data for "aquib"
     Then user should be redirected to the dashboard
+
+  Scenario: Login using Excel test data
+    Given user is on the ParaBank login page
+    When user logs in using Excel data for "aquib"
+    Then user should be redirected to the dashboard
