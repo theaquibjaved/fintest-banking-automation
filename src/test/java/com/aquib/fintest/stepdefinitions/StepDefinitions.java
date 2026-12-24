@@ -4,6 +4,8 @@ import com.aquib.fintest.config.ConfigReader;
 import com.aquib.fintest.context.TestContext;
 import com.aquib.fintest.pages.*;
 
+import com.aquib.fintest.testdata.UserData;
+import com.aquib.fintest.utils.JsonReader;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
@@ -19,6 +21,7 @@ public class StepDefinitions {
     private AccountsOverviewPage accountsOverviewPage;
     private AccountActivityPage accountActivityPage;
     private TransferFundsPage transferFundsPage;
+    private UserData userData;
 
     private double fromBalanceBefore;
     private double toBalanceBefore;
@@ -56,6 +59,7 @@ public class StepDefinitions {
 
     @Then("user should be redirected to the dashboard")
     public void userShouldBeRedirectedToDashboard() {
+        dashboardPage = new DashboardPage(testContext.getDriver());
         Assert.assertTrue(
                 dashboardPage.isDashboardDisplayed(),
                 "Dashboard was not displayed after login"
@@ -74,6 +78,17 @@ public class StepDefinitions {
         loginPage.login(
                 config.getProperty("username"),
                 config.getProperty("password")
+        );
+    }
+
+    @When("user logs in using JSON data for {string}")
+    public void userLogsInUsingJsonData(String username) {
+        userData = JsonReader.getUserByUsername(username);
+
+        LoginPage loginPage = new LoginPage(testContext.getDriver());
+        loginPage.login(
+                userData.getUsername(),
+                userData.getPassword()
         );
     }
 

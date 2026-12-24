@@ -31,3 +31,8 @@ Feature: User Login
     And user transfers "100" between accounts
     Then transfer should be completed successfully
     And account balances should reflect the transfer of "100"
+
+  Scenario: Login using JSON test data
+    Given user is on the ParaBank login page
+    When user logs in using JSON data for "aquib"
+    Then user should be redirected to the dashboard
