@@ -8,6 +8,8 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 public class ExcelReader {
 
@@ -16,8 +18,7 @@ public class ExcelReader {
 
     public static List<UserData> readExcel(String fileName, String sheetName) {
 
-        List<UserData> users = new ArrayList<>();
-
+        List<UserData> users;
         try (InputStream inputStream = ExcelReader.class
                 .getClassLoader()
                 .getResourceAsStream("testdata/" + fileName);
@@ -31,22 +32,16 @@ public class ExcelReader {
 
             DataFormatter formatter = new DataFormatter();
 
-            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
-
-                Row row = sheet.getRow(i);
-
-                if (row == null) {
-                    continue;
-                }
-
-                UserData user = new UserData()
-                        .setUsername(formatter.formatCellValue(row.getCell(0)))
-                        .setPassword(formatter.formatCellValue(row.getCell(1)))
-                        .setFirstName(formatter.formatCellValue(row.getCell(2)))
-                        .setLastName(formatter.formatCellValue(row.getCell(3)));
-
-                users.add(user);
-            }
+            users = StreamSupport.stream(sheet.spliterator(), false)
+                    .skip(1)                    // header row
+                    .filter(row -> row != null)
+                    .map(row -> new UserData()
+                            .setUsername(formatter.formatCellValue(row.getCell(0)))
+                            .setPassword(formatter.formatCellValue(row.getCell(1)))
+                            .setFirstName(formatter.formatCellValue(row.getCell(2)))
+                            .setLastName(formatter.formatCellValue(row.getCell(3)))
+                    )
+                    .collect(Collectors.toList());
 
         } catch (Exception e) {
             throw new RuntimeException("Failed to read Excel file: " + fileName, e);
