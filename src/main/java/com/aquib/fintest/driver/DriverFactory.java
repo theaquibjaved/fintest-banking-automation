@@ -9,12 +9,18 @@ import org.openqa.selenium.firefox.FirefoxDriver;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.apache.logging.log4j.Logger;
+import com.aquib.fintest.utils.LoggerUtil;
 
 public class DriverFactory {
     private static final ThreadLocal<WebDriver> driver = new ThreadLocal<>();
     private static final ConfigReader config = new ConfigReader();
+    private static final Logger logger = LoggerUtil.getLogger(DriverFactory.class);
+
 
     public static void initDriver() {
+        logger.info("Browser initialization started");
+
         String browser = config.getProperty("browser");
 
         WebDriver webDriver;
@@ -38,7 +44,11 @@ public class DriverFactory {
 
         driver.set(webDriver);
 
+        logger.info("Browser initialized successfully");
+
         webDriver.manage().window().maximize();
+
+        logger.info("Browser window maximised");
     }
 
     private static ChromeOptions chromeOptions() {
@@ -65,6 +75,7 @@ public class DriverFactory {
 
         if (webDriver != null) {
             try {
+                logger.info("Closing browser session");
                 webDriver.quit();
             } finally {
                 driver.remove();
