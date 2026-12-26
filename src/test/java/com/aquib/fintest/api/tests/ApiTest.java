@@ -6,6 +6,7 @@ import org.testng.annotations.Test;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.lessThan;
 
 public class ApiTest {
 
@@ -58,5 +59,15 @@ public class ApiTest {
                 .body("balance", equalTo(0));
     }
 
-
+    @Test
+    public void validateCustomerResponseTime() {
+        given()
+                .baseUri("http://localhost:8080/parabank")
+        .when()
+                .get("/services/bank/customers/12434")
+        .then()
+                .statusCode(200)
+                .time(lessThan(5000L))
+                .log().all();
+    }
 }
