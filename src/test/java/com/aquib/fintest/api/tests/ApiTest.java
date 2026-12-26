@@ -1,5 +1,7 @@
 package com.aquib.fintest.api.tests;
 
+import com.aquib.fintest.api.specs.RequestSpec;
+import com.aquib.fintest.api.specs.ResponseSpec;
 import org.testng.annotations.Test;
 
 import static io.restassured.RestAssured.given;
@@ -35,24 +37,26 @@ public class ApiTest {
         return Integer.parseInt(customerId);
     }
 
+
+
     @Test
     public void createAccount() {
 
         int customerId = getCustomerId();
 
         given()
-                .baseUri("http://localhost:8080/parabank")
-                .auth().basic("aquib", "password")
+                .spec(RequestSpec.getRequestSpec())
                 .formParam("customerId", customerId)
                 .formParam("newAccountType", 0)
                 .formParam("fromAccountId", 13566)
         .when()
                 .post("/services_proxy/bank/createAccount")
         .then()
-                .statusCode(200)
+                .spec(ResponseSpec.getResponseSpec())
                 .body("customerId", equalTo(customerId))
                 .body("type", equalTo("CHECKING"))
-                .body("balance", equalTo(0))
-                .log().all();
+                .body("balance", equalTo(0));
     }
+
+
 }
