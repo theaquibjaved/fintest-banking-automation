@@ -34,4 +34,25 @@ public class ApiTest {
 
         return Integer.parseInt(customerId);
     }
+
+    @Test
+    public void createAccount() {
+
+        int customerId = getCustomerId();
+
+        given()
+                .baseUri("http://localhost:8080/parabank")
+                .auth().basic("aquib", "password")
+                .formParam("customerId", customerId)
+                .formParam("newAccountType", 0)
+                .formParam("fromAccountId", 13566)
+        .when()
+                .post("/services_proxy/bank/createAccount")
+        .then()
+                .statusCode(200)
+                .body("customerId", equalTo(customerId))
+                .body("type", equalTo("CHECKING"))
+                .body("balance", equalTo(0))
+                .log().all();
+    }
 }
