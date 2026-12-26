@@ -70,4 +70,29 @@ public class ApiTest {
                 .time(lessThan(5000L))
                 .log().all();
     }
+
+    @Test
+    public void testInvalidAuthentication() {
+
+        given()
+                .baseUri("http://localhost:8080/parabank")
+                .auth().basic("invalidUser", "invalidPassword")
+        .when()
+                .get("/services/bank/customers/12434")
+        .then()
+                .statusCode(401)
+                .log().all();
+    }
+
+    @Test
+    public void testMissingAuthentication() {
+
+        given()
+                .baseUri("http://localhost:8080/parabank")
+        .when()
+                .get("/services/bank/customers/12434")
+        .then()
+                .statusCode(401)
+                .log().all();
+    }
 }
