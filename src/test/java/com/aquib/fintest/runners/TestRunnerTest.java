@@ -12,7 +12,8 @@ import io.cucumber.testng.CucumberOptions;
         tags = "@smoke",
         plugin = {
                 "pretty",
-                "html:target/cucumber-reports/cucumber.html"
+                "html:target/cucumber-reports/cucumber.html",
+                "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:"
         },
         monochrome = true
 )
