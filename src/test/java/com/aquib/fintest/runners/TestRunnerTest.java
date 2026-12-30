@@ -9,6 +9,7 @@ import io.cucumber.testng.CucumberOptions;
                 "com.aquib.fintest.stepdefinitions",
                 "com.aquib.fintest.hooks"
         },
+        tags = "@smoke",
         plugin = {
                 "pretty",
                 "html:target/cucumber-reports/cucumber.html"
