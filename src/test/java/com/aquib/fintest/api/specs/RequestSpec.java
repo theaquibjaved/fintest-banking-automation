@@ -9,9 +9,8 @@ public class RequestSpec {
     public static RequestSpecification getRequestSpec() {
 
         return new RequestSpecBuilder()
-                .setBaseUri("http://localhost:8080/parabank")
-                .setAuth(io.restassured.RestAssured.basic("aquib", "password"))
-                .setContentType("application/x-www-form-urlencoded")
+                .setBaseUri("https://parabank.parasoft.com/parabank")
+                .setAccept("application/json")
                 .build();
     }
 }

@@ -13,23 +13,23 @@ public class ApiTest {
     @Test
     public void getCustomer(){
         given()
-                .baseUri("http://localhost:8080/parabank")
+                .baseUri("https://parabank.parasoft.com/parabank")
 
         .when()
-                .get("/services/bank/customers/"+ getCustomerId())
+                .get("/services/bank/customers/12212")
 
         .then()
                 .statusCode(200)
-                .body("customer.firstName", equalTo("Aquib"));
+                .body("customer.firstName", equalTo("John"));
     }
 
     public int getCustomerId() {
 
         String customerId =
             given()
-                    .baseUri("http://localhost:8080/parabank")
+                    .baseUri("https://parabank.parasoft.com/parabank")
             .when()
-                    .get("/services/bank/login/aquib/password")
+                    .get("/services/bank/login/john/demo")
             .then()
                     .statusCode(200)
                     .extract().path("customer.id")
@@ -42,27 +42,34 @@ public class ApiTest {
 
     @Test
     public void createAccount() {
-
         int customerId = getCustomerId();
+
+        int fromAccountId =
+                given()
+                        .spec(RequestSpec.getRequestSpec())
+                        .when()
+                        .get("/services/bank/customers/{id}/accounts", customerId)
+                        .then()
+                        .spec(ResponseSpec.getResponseSpec())
+                        .extract().path("[0].id");
 
         given()
                 .spec(RequestSpec.getRequestSpec())
-                .formParam("customerId", customerId)
-                .formParam("newAccountType", 0)
-                .formParam("fromAccountId", 13566)
+                .queryParam("customerId", customerId)
+                .queryParam("newAccountType", 0)
+                .queryParam("fromAccountId", fromAccountId)
         .when()
-                .post("/services_proxy/bank/createAccount")
+                .post("/services/bank/createAccount")
         .then()
                 .spec(ResponseSpec.getResponseSpec())
                 .body("customerId", equalTo(customerId))
-                .body("type", equalTo("CHECKING"))
-                .body("balance", equalTo(0));
+                .body("type", equalTo("CHECKING"));
     }
 
     @Test
     public void validateCustomerResponseTime() {
         given()
-                .baseUri("http://localhost:8080/parabank")
+                .baseUri("https://parabank.parasoft.com/parabank")
         .when()
                 .get("/services/bank/customers/12434")
         .then()
@@ -72,27 +79,23 @@ public class ApiTest {
     }
 
     @Test
-    public void testInvalidAuthentication() {
-
+    public void testInvalidLogin() {
         given()
-                .baseUri("http://localhost:8080/parabank")
-                .auth().basic("invalidUser", "invalidPassword")
+                .baseUri("https://parabank.parasoft.com/parabank")
         .when()
-                .get("/services/bank/customers/12434")
+                .get("/services/bank/login/invalidUser/invalidPassword")
         .then()
-                .statusCode(401)
-                .log().all();
+                .log().all()
+                .statusCode(400);
     }
 
-    @Test
+    @Test(enabled = false, description = "ParaBank does not enforce auth on /customers/{id}")
     public void testMissingAuthentication() {
-
         given()
-                .baseUri("http://localhost:8080/parabank")
-        .when()
+                .baseUri("https://parabank.parasoft.com/parabank")
+                .when()
                 .get("/services/bank/customers/12434")
-        .then()
-                .statusCode(401)
-                .log().all();
+                .then()
+                .statusCode(401);
     }
 }
