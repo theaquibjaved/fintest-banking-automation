@@ -1,6 +1,9 @@
+
 package com.aquib.fintest.driver;
 
 import com.aquib.fintest.config.ConfigReader;
+import com.aquib.fintest.utils.LoggerUtil;
+
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -9,23 +12,27 @@ import org.openqa.selenium.firefox.FirefoxDriver;
 
 import java.util.HashMap;
 import java.util.Map;
+
 import org.apache.logging.log4j.Logger;
-import com.aquib.fintest.utils.LoggerUtil;
 
 public class DriverFactory {
+
     private static final ThreadLocal<WebDriver> driver = new ThreadLocal<>();
     private static final ConfigReader config = new ConfigReader();
     private static final Logger logger = LoggerUtil.getLogger(DriverFactory.class);
 
-
     public static void initDriver() {
         logger.info("Browser initialization started");
 
-        String browser = config.getProperty("browser");
+        if (driver.get() != null) {
+            quitDriver();
+        }
+
+        String browser = config.getProperty("browser").trim().toLowerCase();
 
         WebDriver webDriver;
 
-        switch (browser.toLowerCase()) {
+        switch (browser) {
             case "chrome":
                 webDriver = new ChromeDriver(chromeOptions());
                 break;
@@ -44,11 +51,14 @@ public class DriverFactory {
 
         driver.set(webDriver);
 
-        logger.info("Browser initialized successfully");
-
-        webDriver.manage().window().maximize();
-
-        logger.info("Browser window maximised");
+        try {
+            webDriver.manage().window().maximize();
+            logger.info("Browser initialized successfully: {}", browser);
+        } catch (RuntimeException e) {
+            driver.remove();
+            webDriver.quit();
+            throw e;
+        }
     }
 
     private static ChromeOptions chromeOptions() {
@@ -59,14 +69,17 @@ public class DriverFactory {
 
         ChromeOptions options = new ChromeOptions();
         options.setExperimentalOption("prefs", prefs);
+
         return options;
     }
 
     public static WebDriver getDriver() {
         WebDriver webDriver = driver.get();
+
         if (webDriver == null) {
             throw new IllegalStateException("WebDriver is not initialized. Call initDriver() first.");
         }
+
         return webDriver;
     }
 

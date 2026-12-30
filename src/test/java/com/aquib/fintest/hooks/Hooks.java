@@ -35,7 +35,7 @@ public class Hooks {
         try{
             if(scenario.isFailed()){
                 byte[] screenshot = ((TakesScreenshot)testContext.getDriver()).getScreenshotAs(OutputType.BYTES);
-                scenario.attach(screenshot, "image/png", "Failure Sreenshot");
+                scenario.attach(screenshot, "image/png", "Failure Screenshot");
             }
         }finally {
             DriverFactory.quitDriver();
