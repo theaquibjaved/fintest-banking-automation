@@ -40,3 +40,9 @@ build/
 
 ### temp excel file
 ~$*.xlsx
+
+### Logs ###
+*.log
+
+### OS temporary files ###
+Thumbs.db
