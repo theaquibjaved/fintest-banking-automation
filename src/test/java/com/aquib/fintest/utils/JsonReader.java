@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 
 public class JsonReader {
 
@@ -32,20 +33,18 @@ public class JsonReader {
         }
     }
 
-
     public static UserData getUserByUsername(String username) {
 
-        List<UserData> users = readJson(
+        Map<String, List<UserData>> data = readJson(
                 "users.json",
-                new TypeReference<List<UserData>>() {}
+                new TypeReference<Map<String, List<UserData>>>() {}
         );
 
-        return users.stream()
-                .filter(user -> user.getUsername().equals(username))
+        return data.get("users").stream()
+                .filter(user -> username.equals(user.getUsername()))
                 .findFirst()
                 .orElseThrow(() ->
                         new RuntimeException("User not found: " + username)
                 );
     }
-
 }

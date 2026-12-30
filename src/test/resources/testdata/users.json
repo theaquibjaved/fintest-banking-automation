@@ -1,20 +1,11 @@
-[
-  {
-    "username": "aquib",
-    "password": "password",
-    "firstName": "Aquib",
-    "lastName": "Javed"
-  },
-  {
-    "username": "user2",
-    "password": "pass456",
-    "firstName": "David",
-    "lastName": "Miller"
-  },
-  {
-    "username": "user3",
-    "password": "pass789",
-    "firstName": "Sarah",
-    "lastName": "Wilson"
-  }
-]
+{
+  "users": [
+    {
+      "username": "aquib",
+      "accountNumber": "16452",
+      "expectedBalance": "515.50",
+      "availableAmount": "515.50",
+      "transferAmount": "100"
+    }
+  ]
+}

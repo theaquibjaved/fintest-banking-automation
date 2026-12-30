@@ -46,3 +46,6 @@ build/
 
 ### OS temporary files ###
 Thumbs.db
+
+# Local test configuration and credentials
+src/test/resources/config/config.properties

@@ -80,18 +80,23 @@ public class StepDefinitions {
                 config.getProperty("username"),
                 config.getProperty("password")
         );
+
+        userData = JsonReader.getUserByUsername(
+                config.getProperty("username")
+        );
+
+        testContext.setData("userData", userData);
     }
 
     @When("user logs in using JSON data for {string}")
     public void userLogsInUsingJsonData(String username) {
         userData = JsonReader.getUserByUsername(username);
         testContext.setData("userData", userData);
-        UserData user = (UserData) testContext.getData("userData");
 
         LoginPage loginPage = new LoginPage(testContext.getDriver());
         loginPage.login(
                 userData.getUsername(),
-                userData.getPassword()
+                config.getProperty("password")
         );
     }
 
@@ -135,11 +140,21 @@ public class StepDefinitions {
                 "Account details were not displayed");
     }
 
-    @Then("account balance should be {string}")
-    public void accountBalanceShouldBe(String expectedBalance) {
-        String actualBalance = accountsOverviewPage.getAccountBalanceByNumber("13566");
-        Assert.assertEquals(actualBalance, expectedBalance,
-                "Account balance does not match");
+    @Then("account balance should match configured test data")
+    public void accountBalanceShouldMatchConfiguredTestData() {
+
+        double actualBalance = getBalanceAsDouble(userData.getAccountNumber());
+
+        double expectedBalance = Double.parseDouble(
+                userData.getExpectedBalance()
+        );
+
+        Assert.assertEquals(
+                actualBalance,
+                expectedBalance,
+                0.01,
+                "Account balance does not match configured test data"
+        );
     }
 
     @When("user opens account overview after transfer")
@@ -152,11 +167,14 @@ public class StepDefinitions {
 
     //-------------------ACCOUNT DETAILS---------------------------
 
-    @When("user opens account {string}")
-    public void userOpensAccount(String accountNumber) {
+    @When("user opens the configured account")
+    public void userOpensConfiguredAccount() {
         accountsOverviewPage = new AccountsOverviewPage(driver);
-        accountsOverviewPage.openAccount(accountNumber);
+
+        accountsOverviewPage.openAccount(userData.getAccountNumber());
+
         accountActivityPage = new AccountActivityPage(driver);
+
         System.out.println("Current URL: " + driver.getCurrentUrl());
         System.out.println("Page title: " + driver.getTitle());
     }
@@ -172,11 +190,12 @@ public class StepDefinitions {
                 "Account Details");
     }
 
-    @Then("account details should show account number {string}")
-    public void accountDetailsShouldShowAccountNumber(String expectedAccountNumber) {
+    @Then("account details should match configured test data")
+    public void accountDetailsShouldMatchConfiguredTestData() {
         Assert.assertEquals(
                 accountActivityPage.getAccountNumber(),
-                expectedAccountNumber
+                userData.getAccountNumber(),
+                "Account number does not match configured test data"
         );
     }
 
@@ -204,8 +223,15 @@ public class StepDefinitions {
         transferFundsPage.openTransferFunds();
     }
 
-    @When("user transfers {string} between accounts")
-    public void userTransfersAmountBetweenAccounts(String amount) {
+    @When("user transfers the configured amount between accounts")
+    public void userTransfersConfiguredAmountBetweenAccounts() {
+
+        String amount = userData.getTransferAmount();
+
+        Assert.assertNotNull(
+                amount,
+                "Transfer amount is missing from test data"
+        );
 
         // Capture selected account numbers
         fromAccountNumber = transferFundsPage.getSelectedFromAccount();
@@ -231,13 +257,15 @@ public class StepDefinitions {
         transferFundsPage.enterAmount(amount);
         transferFundsPage.submitTransfer();
     }
+
     private double getBalanceAsDouble(String accountNumber) {
 
         String balance = accountsOverviewPage
                 .getAccountBalanceByNumber(accountNumber);
 
         return Double.parseDouble(
-                balance.replace("$", "").replace(",", "").trim()        );
+                balance.replace("$", "").replace(",", "").trim()
+        );
     }
 
     @Then("transfer should be completed successfully")
@@ -247,9 +275,9 @@ public class StepDefinitions {
                 "Transfer Complete!");
     }
 
-    @Then("account balances should reflect the transfer of {string}")
-    public void accountBalancesShouldReflectTransfer(String amount) {
-        double transferAmount = Double.parseDouble(amount);
+    @Then("account balances should reflect the configured transfer")
+    public void accountBalancesShouldReflectConfiguredTransfer() {
+        double transferAmount = Double.parseDouble(userData.getTransferAmount());
 
         dashboardPage = new DashboardPage(driver);
         dashboardPage.openAccountOverview();
