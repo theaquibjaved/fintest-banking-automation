@@ -32,6 +32,7 @@ Feature: User Login
     Then transfer should be completed successfully
     And account balances should reflect the transfer of "100"
 
+  @smoke
   Scenario: Login using JSON test data
     Given user is on the ParaBank login page
     When user logs in using JSON data for "aquib"
