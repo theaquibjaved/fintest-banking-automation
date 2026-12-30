@@ -70,6 +70,12 @@ public class DriverFactory {
         ChromeOptions options = new ChromeOptions();
         options.setExperimentalOption("prefs", prefs);
 
+        boolean headless = Boolean.parseBoolean(config.getProperty("headless"));
+
+        if (headless) {
+            options.addArguments("--headless=new");
+        }
+
         return options;
     }
 
