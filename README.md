@@ -45,67 +45,44 @@ A hybrid UI and API test automation framework for the [ParaBank](https://paraban
 ```text
 fintest-banking-automation/
 │
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-│
 ├── src/
 │   ├── main/
-│   │   └── java/com/aquib/fintest/
-│   │       ├── config/
-│   │       │   └── ConfigReader.java
-│   │       ├── driver/
-│   │       │   └── DriverFactory.java
-│   │       ├── pages/
-│   │       │   ├── AccountActivityPage.java
-│   │       │   ├── AccountsOverviewPage.java
-│   │       │   ├── BasePage.java
-│   │       │   ├── DashboardPage.java
-│   │       │   ├── LoginPage.java
-│   │       │   └── TransferFundsPage.java
-│   │       └── utils/
-│   │           └── LoggerUtil.java
+│   │   └── java/
+│   │       └── com/aquib/fintest/
+│   │           ├── config/
+│   │           ├── driver/
+│   │           ├── pages/
+│   │           ├── utils/
+│   │           └── reporting/
 │   │
 │   └── test/
-│       ├── java/com/aquib/fintest/
-│       │   ├── api/
-│       │   │   ├── specs/
-│       │   │   │   ├── RequestSpec.java
-│       │   │   │   └── ResponseSpec.java
-│       │   │   └── tests/
-│       │   │       └── ApiTest.java
-│       │   ├── context/
-│       │   │   └── TestContext.java
-│       │   ├── hooks/
-│       │   │   └── Hooks.java
-│       │   ├── reporting/
-│       │   │   ├── ApiTestListener.java
-│       │   │   ├── CucumberExtentPlugin.java
-│       │   │   └── ExtentReportManager.java
-│       │   ├── runners/
-│       │   │   └── TestRunnerTest.java
-│       │   ├── stepdefinitions/
-│       │   │   └── StepDefinitions.java
-│       │   ├── testdata/
-│       │   │   └── UserData.java
-│       │   └── utils/
-│       │       ├── ExcelReader.java
-│       │       └── JsonReader.java
+│       ├── java/
+│       │   └── com/aquib/fintest/
+│       │       ├── stepdefinitions/
+│       │       ├── runners/
+│       │       ├── hooks/
+│       │       └── api/
 │       │
 │       └── resources/
-│           ├── config/
-│           │   └── config.properties.example
 │           ├── features/
-│           │   └── login.feature
 │           ├── testdata/
-│           │   ├── users.json
-│           │   └── users.xlsx
-│           ├── extent.properties
+│           ├── config/
 │           └── log4j2.xml
 │
+├── docs/
+│   ├── test-plan/
+│   │   └── Test_Plan.md
+│   └── test-cases/
+│       └── FinTest_Test_Scenarios_and_Cases.xlsx
+│
+├── .github/
+│   └── workflows/
+│
+├── ARCHITECTURE.md
+├── TEST_COVERAGE.md
+├── README.md
 ├── pom.xml
-├── testng.xml
-└── README.md
+└── .gitignore
 ```
 
 ## Getting Started
@@ -274,6 +251,17 @@ Required repository secrets:
 - `PARABANK_PASSWORD`
 
 Configure them under **Settings → Secrets and variables → Actions**.
+
+## Test Documentation
+
+Supporting QA documentation is maintained in the `docs/` directory and project root.
+
+| Document | Description |
+|---|---|
+| [Test Plan](docs/test-plan/Test_Plan.md) | Testing objectives, scope, approach, environment, risks and exit criteria |
+| [Test Scenarios & Test Cases](docs/test-cases/FinTest_Test_Scenarios_and_Cases.xlsx) | Detailed test scenarios, preconditions, test steps, expected results and automation status |
+| [Test Coverage](TEST_COVERAGE.md) | Overview of UI, API and integration test coverage |
+| [Framework Architecture](ARCHITECTURE.md) | Framework components, architecture and execution flow |
 
 ## Known Limitations
 
