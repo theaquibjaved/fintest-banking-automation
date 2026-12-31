@@ -10,7 +10,7 @@ import org.testng.annotations.DataProvider;
                 "com.aquib.fintest.stepdefinitions",
                 "com.aquib.fintest.hooks"
         },
-        tags = "@smoke",
+        tags = "not @ignore",
         plugin = {
                 "pretty",
                 "html:target/cucumber-reports/cucumber.html",

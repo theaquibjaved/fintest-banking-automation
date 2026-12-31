@@ -1,7 +1,17 @@
+environment=local
+
+local.base.url=http://localhost:8080/parabank
+hosted.base.url=https://parabank.parasoft.com/parabank
+
 browser=chrome
-base.url=https://parabank.parasoft.com/parabank/index.htm
 implicit.wait=0
 explicit.wait=10
+headless=false
 
 username=YOUR_USERNAME
 password=YOUR_PASSWORD
+
+api.username=YOUR_API_USERNAME
+api.password=YOUR_API_PASSWORD
+
+api.response.time.limit=5000

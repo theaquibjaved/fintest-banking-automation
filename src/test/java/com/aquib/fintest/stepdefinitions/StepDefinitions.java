@@ -14,6 +14,9 @@ import io.cucumber.java.en.Then;
 import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 
+import io.restassured.http.ContentType;
+import static io.restassured.RestAssured.given;
+
 public class StepDefinitions {
 
     private WebDriver driver;
@@ -43,7 +46,7 @@ public class StepDefinitions {
     public void userIsOnLoginPage() {
         driver = testContext.getDriver();
 
-        driver.get(config.getProperty("base.url"));
+        driver.get(config.getApplicationUrl());
 
         loginPage = new LoginPage(driver);
     }
@@ -72,7 +75,7 @@ public class StepDefinitions {
 
         driver = testContext.getDriver();
 
-        driver.get(config.getProperty("base.url"));
+        driver.get(config.getApplicationUrl());
 
         loginPage = new LoginPage(driver);
 
@@ -142,19 +145,25 @@ public class StepDefinitions {
 
     @Then("account balance should match configured test data")
     public void accountBalanceShouldMatchConfiguredTestData() {
+        String accountNumber = userData.getAccountNumber();
+        double uiBalance = getBalanceAsDouble(accountNumber);
 
-        double actualBalance = getBalanceAsDouble(userData.getAccountNumber());
+        double apiBalance = given()
+                .accept(ContentType.JSON)
+                .when()
+                .get(ConfigReader.getBaseUrl() + "/services/bank/accounts/" + accountNumber)
+                .then()
+                .statusCode(200)
+                .extract()
+                .jsonPath()
+                .getDouble("balance");
 
-        double expectedBalance = Double.parseDouble(
-                userData.getExpectedBalance()
-        );
+        System.out.println("Account number: " + accountNumber);
+        System.out.println("UI balance: " + uiBalance);
+        System.out.println("API balance: " + apiBalance);
 
-        Assert.assertEquals(
-                actualBalance,
-                expectedBalance,
-                0.01,
-                "Account balance does not match configured test data"
-        );
+        Assert.assertEquals(uiBalance, apiBalance, 0.01,
+                "UI balance does not match API balance");
     }
 
     @When("user opens account overview after transfer")

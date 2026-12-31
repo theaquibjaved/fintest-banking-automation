@@ -2,9 +2,7 @@
   "users": [
     {
       "username": "aquib",
-      "accountNumber": "16452",
-      "expectedBalance": "515.50",
-      "availableAmount": "515.50",
+      "accountNumber": "13566",
       "transferAmount": "100"
     }
   ]

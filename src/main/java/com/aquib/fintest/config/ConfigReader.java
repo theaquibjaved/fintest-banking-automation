@@ -6,32 +6,55 @@ import java.util.Properties;
 
 public class ConfigReader {
 
-    private final Properties properties;
+    private static final Properties properties = new Properties();
 
-    public ConfigReader() {
-        properties = new Properties();
-
-        try (InputStream inputStream = getClass().getClassLoader()
-                             .getResourceAsStream("config/config.properties")) {
+    static {
+        try (InputStream inputStream = ConfigReader.class
+                .getClassLoader()
+                .getResourceAsStream("config/config.properties")) {
 
             if (inputStream == null) {
-                throw new RuntimeException("Unable to find config.properties file");
+                throw new RuntimeException("config.properties not found in config directory");
             }
 
             properties.load(inputStream);
 
         } catch (IOException e) {
-            throw new RuntimeException("Failed to load configuration file", e);
+            throw new RuntimeException("Failed to load configuration", e);
         }
     }
 
-    public String getProperty(String key) {
-        String value = properties.getProperty(key);
+    public static String getProperty(String key) {
+        String value = System.getProperty(key);
 
-        if (value == null) {
-            throw new RuntimeException("Configuration key not found: " + key);
+        if (value == null || value.isBlank()) {
+            value = properties.getProperty(key);
+        }
+
+        if (value == null || value.isBlank()) {
+            throw new RuntimeException("Missing configuration property: " + key);
         }
 
         return value.trim();
+    }
+
+    public static String getBaseUrl() {
+
+        String environment = System.getProperty(
+                "env",
+                properties.getProperty("environment", "local")
+        );
+
+        String urlKey = switch (environment.toLowerCase()) {
+            case "local" -> "local.base.url";
+            case "hosted" -> "hosted.base.url";
+            default -> throw new IllegalArgumentException("Unsupported environment: " + environment);
+        };
+
+        return getProperty(urlKey);
+    }
+
+    public static String getApplicationUrl() {
+        return getBaseUrl() + "/index.htm";
     }
 }
