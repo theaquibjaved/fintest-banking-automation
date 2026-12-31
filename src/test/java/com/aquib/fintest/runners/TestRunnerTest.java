@@ -24,7 +24,7 @@ import org.testng.annotations.Listeners;
         monochrome = true
 )
 public class TestRunnerTest extends AbstractTestNGCucumberTests {
-        @DataProvider(parallel = true)
+        @DataProvider(parallel = false)
         @Override
         public Object[][] scenarios() {
                 return super.scenarios();

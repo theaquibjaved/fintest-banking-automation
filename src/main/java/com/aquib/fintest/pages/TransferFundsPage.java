@@ -1,6 +1,8 @@
 package com.aquib.fintest.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -64,9 +66,17 @@ public class TransferFundsPage extends BasePage {
                 .getText();
     }
 
+    private void selectAccount(By dropdown, String accountNumber) {
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .ignoring(NoSuchElementException.class, StaleElementReferenceException.class)
+                .until(d -> {
+                    new Select(d.findElement(dropdown)).selectByVisibleText(accountNumber);
+                    return true;
+                });
+    }
+
     public void selectFromAccountByNumber(String accountNumber) {
-        new Select(waitForVisibility(fromAccountDropdown))
-                .selectByVisibleText(accountNumber);
+        selectAccount(By.id("fromAccountId"), accountNumber);
     }
 
     public void selectToAccountByNumber(String accountNumber) {
