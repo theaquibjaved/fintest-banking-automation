@@ -10,6 +10,10 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.lessThan;
 
+import com.aquib.fintest.reporting.ApiTestListener;
+import org.testng.annotations.Listeners;
+
+@Listeners(ApiTestListener.class)
 public class ApiTest {
 
     @Test

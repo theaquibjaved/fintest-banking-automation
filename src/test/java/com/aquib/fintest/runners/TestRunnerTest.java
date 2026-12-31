@@ -1,9 +1,13 @@
+
 package com.aquib.fintest.runners;
 
+import com.aquib.fintest.reporting.ApiTestListener;
 import io.cucumber.testng.AbstractTestNGCucumberTests;
 import io.cucumber.testng.CucumberOptions;
 import org.testng.annotations.DataProvider;
+import org.testng.annotations.Listeners;
 
+@Listeners(ApiTestListener.class)
 @CucumberOptions(
         features = "src/test/resources/features",
         glue = {
@@ -14,7 +18,7 @@ import org.testng.annotations.DataProvider;
         plugin = {
                 "pretty",
                 "html:target/cucumber-reports/cucumber.html",
-                "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
+                "com.aquib.fintest.reporting.CucumberExtentPlugin",
                 "json:target/cucumber-reports/cucumber.json"
         },
         monochrome = true
